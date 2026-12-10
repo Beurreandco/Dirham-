@@ -8,7 +8,7 @@ import {
 import { openAssistant } from '../ai/seed';
 import { GOAL_LABEL, LEVEL_LABEL } from '../data/library';
 import { creditsLeft, nextPlanDay, planProgress, unpaidTotal, weekStreak, weeksToTarget, weightTrend } from '../lib/calc';
-import { ageFrom, fmtDate, fmtTime, nowISO, relDay, relDayLower, startOfWeek, today } from '../lib/dates';
+import { ageFrom, diffDays, fmtDate, fmtTime, nowISO, relDay, relDayLower, startOfWeek, today } from '../lib/dates';
 import { clamp, fmtCompact, fmtMoney, kgTo, plural, showLength, showWeight, uid } from '../lib/util';
 import { deleteClient, deleteNote, patchClient, readDraft, saveNote, savePack } from '../store/actions';
 import { attentionFor, bodyOf, logsOf, nextSessionFor, notesOf, type Attention } from '../store/selectors';
@@ -69,6 +69,7 @@ function Overview({ client, cd }: { client: Client; cd: ClientData }) {
   const weekFrom = startOfWeek(today(), settings.weekStart);
   const thisWeek = logs.filter(l => l.date >= weekFrom).length;
   const streak = weekStreak(logs.map(l => l.date));
+  const idle = client.stats.lastWorkout ? diffDays(client.stats.lastWorkout, today()) : null;
   const left = creditsLeft(client);
   const due = unpaidTotal(client);
   const { weightKg, startWeightKg } = client.stats;
@@ -140,10 +141,10 @@ function Overview({ client, cd }: { client: Client; cd: ClientData }) {
               <Stat label="Workouts" value={fmtCompact(client.stats.workouts)} foot={thisWeek ? `${thisWeek} this week` : client.stats.lastWorkout ? `Last ${relDayLower(client.stats.lastWorkout)}` : 'None yet'} />
             </Card>
             <Card class="kpi">
-              <Stat label="Streak" value={streak} unit={streak === 1 ? 'week' : 'weeks'} foot={streak >= 4 ? 'Consistent' : streak ? 'Building' : 'Not started'} />
+              <Stat label="Streak" value={streak} unit={streak === 1 ? 'week' : 'weeks'} foot={idle != null && idle >= 8 && streak ? 'At risk' : streak >= 4 ? 'Consistent' : streak ? 'Building' : 'Not started'} />
             </Card>
             <Card class="kpi">
-              <Stat label="Sessions left" value={client.packs.length ? left : '–'} foot={due > 0 ? <span class="delta delta--bad">{fmtMoney(due, settings.currency)} due</span> : client.packs.length ? 'Paid up' : 'No pack'} />
+              <Stat label="Pack" value={client.packs.length ? left : '–'} unit={client.packs.length ? 'left' : undefined} foot={due > 0 ? <span class="delta delta--bad">{fmtMoney(due, settings.currency)} due</span> : client.packs.length ? 'Paid up' : 'No pack'} />
             </Card>
           </div>
 

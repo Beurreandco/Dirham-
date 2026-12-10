@@ -127,8 +127,8 @@ export function PrefsScreen() {
             <Field label="Week starts on">
               <Seg block value={String(s.weekStart) as '1' | '0' | '6'} onChange={v => saveSettings({ weekStart: Number(v) as 0 | 1 | 6 })} options={WEEK_STARTS} />
             </Field>
-            <div class="form-grid form-grid--3">
-              <Field label="Currency"><Select value={s.currency} onChange={v => saveSettings({ currency: v })} options={CURRENCIES.some(c => c[0] === s.currency) ? CURRENCIES : [[s.currency, s.currency], ...CURRENCIES]} /></Field>
+            <Field label="Currency for session packs"><Select value={s.currency} onChange={v => saveSettings({ currency: v })} options={CURRENCIES.some(c => c[0] === s.currency) ? CURRENCIES : [[s.currency, s.currency], ...CURRENCIES]} /></Field>
+            <div class="form-grid">
               <Field label="Session length">
                 <Select value={String(s.sessionMinutes)} onChange={v => saveSettings({ sessionMinutes: Number(v) })} options={[30, 45, 60, 75, 90, 120].map(m => [String(m), `${m} min`] as const)} />
               </Field>
