@@ -1,7 +1,7 @@
 /** Preferences: studio details, units, look, the assistant, and everything about the coach's data. */
 
-import { useRef, useState } from 'preact/hooks';
-import { ChevronLeft, Download, Eraser, FileSpreadsheet, Sparkles, Upload, Users } from 'lucide-preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { ChevronLeft, Download, Eraser, FileSpreadsheet, Share2, Sparkles, Upload, Users } from 'lucide-preact';
 import { useAi } from '../ai/ai';
 import { hasDemo, loadDemo, removeDemo } from '../data/demo';
 import { GOAL_LABEL } from '../data/library';
@@ -35,6 +35,7 @@ function rosterCsv(): string {
 export function PrefsScreen() {
   const s = useStore(st => st.settings);
   const storage = useStore(st => st.storage);
+  const installed = typeof document !== 'undefined' && document.documentElement.classList.contains('standalone');
   const clients = useStore(st => st.clients);
   const ai = useAi();
   const [busy, setBusy] = useState<string | null>(null);
@@ -175,6 +176,7 @@ export function PrefsScreen() {
                 : 'Your studio is saved on this device, in this browser. Clearing the browser\'s site data would remove it, so save a backup now and then.'}
             </Banner>
             {storage === 'cloud' && photosAvailable() ? <p class="t-small faint">Photos are stored with the app rather than inside your private space. They are only reachable through links kept in your private data.</p> : null}
+            {storage !== 'cloud' && !installed ? <p class="t-small faint">To keep Sable on your home screen: in Safari tap Share, then Add to Home Screen. In Chrome, open the menu and choose Install app.</p> : null}
             <div class="setting">
               <div class="setting__text"><span class="strong">Save a backup</span><span class="t-small muted">One file with every client, workout, diary, check-in and booking. Photos are not included.</span></div>
               <Button busy={busy === 'export'} onClick={doExport}><Download size={16} />Backup</Button>
@@ -192,6 +194,7 @@ export function PrefsScreen() {
               <div class="setting__text"><span class="strong">Sample clients</span><span class="t-small muted">{demo ? 'Four invented clients are loaded so every screen has something to show.' : 'Add four invented clients with weeks of history to try things out.'}</span></div>
               <Button busy={busy === 'demo'} onClick={doDemo}><Users size={16} />{demo ? 'Remove' : 'Add'}</Button>
             </div>
+            <ShareSetting />
             <div class="setting">
               <div class="setting__text"><span class="strong">Erase the studio</span><span class="t-small muted">Deletes everything and starts again from the welcome screen.</span></div>
               <Button variant="danger" busy={busy === 'erase'} onClick={doErase}><Eraser size={16} />Erase</Button>
@@ -207,5 +210,32 @@ export function PrefsScreen() {
         </section>
       </div>
     </>
+  );
+}
+
+/**
+ * Inside Claude the app draws its own chrome, so the platform's Share control lives here.
+ * The row stays hidden until the platform offers it (it never does in the home-screen version).
+ */
+function ShareSetting() {
+  const btn = useRef<HTMLButtonElement>(null);
+  const ctl = useRef<{ set(p: { open: boolean }): Promise<void>; release(): void } | null>(null);
+  const [st, setSt] = useState<{ label: string; open: boolean; disabled?: string } | null>(null);
+  useEffect(() => {
+    let dead = false;
+    (async () => {
+      const ui = await window.claude?.use('ui');
+      if (!ui || dead || !btn.current) return;
+      const c = await ui.share({ at: btn.current, change: (x: typeof st) => { if (!dead) setSt(x); } });
+      if (dead) c.release(); else ctl.current = c;
+    })().catch(() => {});
+    return () => { dead = true; ctl.current?.release(); ctl.current = null; };
+  }, []);
+  return (
+    <div class="setting" hidden={!st}>
+      <div class="setting__text"><span class="strong">Share the app</span><span class="t-small muted">Anyone you share Sable with gets an empty studio of their own. They never see your clients.</span></div>
+      <button ref={btn} type="button" class="btn btn--secondary" disabled={!!st?.disabled} title={st?.disabled}
+        onClick={() => { void ctl.current?.set({ open: !st?.open }).catch(() => {}); }}><Share2 size={16} />{st?.label || 'Share'}</button>
+    </div>
   );
 }

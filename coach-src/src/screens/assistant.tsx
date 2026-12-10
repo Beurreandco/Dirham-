@@ -1,7 +1,7 @@
 /** The assistant: a chat with Claude that knows the studio, and can hand back workouts, programs, meal plans and targets as saveable cards. */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { ArrowUp, Check, ChevronRight, Copy, History, NotebookPen, Play, Plus, RefreshCw, Sparkles, Square, Trash2, UserRound, X } from 'lucide-preact';
+import { ArrowUp, Check, ChevronRight, Copy, History, NotebookPen, Play, Plus, RefreshCw, Square, Trash2, UserRound, X } from 'lucide-preact';
 import { AiError, aiMessage, ask, useAi } from '../ai/ai';
 import { chatInput, chatTitle, loadClientContext } from '../ai/prompts';
 import { takeSeed } from '../ai/seed';
@@ -369,7 +369,7 @@ export function AssistantScreen() {
             ? <IconBtn label="Stop" variant="fill" onClick={() => ctl.current?.abort()}><Square size={16} /></IconBtn>
             : <IconBtn label="Send" variant="fill" type="submit" disabled={!input.trim()}><ArrowUp size={20} /></IconBtn>}
         </form>
-        <span class="t-micro faint center"><Sparkles size={11} /> Answers come from Claude and can be wrong. Check anything that matters.</span>
+        <span class="t-micro faint center">Answers come from Claude and can be wrong. Check anything that matters.</span>
       </div>
     </div>
   );

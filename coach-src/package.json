@@ -3,10 +3,12 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Sable — a private coaching studio for one-on-one personal trainers.",
+  "description": "Sable \u2014 a private coaching studio for one-on-one personal trainers.",
   "scripts": {
-    "build": "vite build",
+    "dev": "vite",
     "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "build:claude": "tsc --noEmit && vite build --mode artifact --outDir dist-claude",
     "preview": "vite preview --port 4173 --strictPort"
   },
   "dependencies": {

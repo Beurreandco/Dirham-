@@ -51,7 +51,14 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(e.request)
         .then((res) => {
-          if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put('./', copy)); }
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(VERSION).then((c) => {
+              c.put('./', copy);
+              // Another app on this site may have cleared the cache: fill it again while there is a connection.
+              c.keys().then((keys) => { if (keys.length < FILES.length) c.addAll(FILES).catch(() => {}); });
+            });
+          }
           return res;
         })
         .catch(() => caches.match('./', { cacheName: VERSION }).then((hit) => hit || caches.match('index.html'))),
@@ -71,17 +78,36 @@ self.addEventListener('fetch', (e) => {
   };
 }
 
-export default defineConfig({
-  base: './',
-  oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
-  plugins: [serviceWorker()],
-  build: {
-    outDir: OUT_DIR,
-    emptyOutDir: true,
-    assetsDir: 'assets',
-    assetsInlineLimit: 0,
-    cssCodeSplit: false,
-    sourcemap: false,
-    chunkSizeWarningLimit: 2000,
-  },
+/**
+ * `vite build --mode artifact` makes the copy that runs inside Claude: no service worker, no
+ * manifest or icons (the viewer ignores them), just the page and its assets.
+ */
+function artifactPage(): Plugin {
+  return {
+    name: 'sable-artifact-page',
+    transformIndexHtml(html) {
+      return html
+        .replace(/^<link rel="(?:manifest|apple-touch-icon|icon)"[^>]*>\n/gm, '')
+        .replace(/^<meta name="(?:apple-mobile-web-app[a-z-]*|mobile-web-app-capable|theme-color)"[^>]*>\n/gm, '');
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const artifact = mode === 'artifact';
+  return {
+    base: './',
+    oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
+    publicDir: artifact ? false : 'public',
+    plugins: [artifact ? artifactPage() : serviceWorker()],
+    build: {
+      outDir: OUT_DIR,
+      emptyOutDir: true,
+      assetsDir: 'assets',
+      assetsInlineLimit: 0,
+      cssCodeSplit: false,
+      sourcemap: false,
+      chunkSizeWarningLimit: 2000,
+    },
+  };
 });
