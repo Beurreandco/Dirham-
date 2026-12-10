@@ -1,0 +1,22 @@
+{
+  "name": "sable-coach",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Sable — a private coaching studio for one-on-one personal trainers.",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview --port 4173 --strictPort"
+  },
+  "dependencies": {
+    "lucide-preact": "^1.89.0",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/fraunces": "^5.3.1",
+    "@fontsource-variable/jost": "^5.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

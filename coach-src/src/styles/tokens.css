@@ -1,0 +1,198 @@
+/* Sable — design tokens.
+   Two colours carry the whole interface: warm black and beige. Earth pigments appear only in data.
+   Layout idea: one calm column on phones with a floating black tab pill; a black rail and wider grids on large screens.
+   "Sand" is the light look (beige page, ink type, black hero blocks); "Noir" is its mirror. */
+
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-full-italic.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-ext-full-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-ext-full-italic.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Jost Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/jost/files/jost-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Jost Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/jost/files/jost-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Sand — the complete light palette */
+  --bg: #ece2d0;
+  --bg-2: #e3d7c1;
+  --surface: #f7f1e5;
+  --surface-2: #eee5d4;
+  --field: #fcf8f0;
+  --line: rgba(27, 22, 17, .13);
+  --line-strong: rgba(27, 22, 17, .3);
+  --ink: #1b1611;
+  --ink-2: #5a4f42;
+  --ink-3: #6f6353;
+  --accent: #1b1611;
+  --on-accent: #f3ead9;
+  --inverse: #18130f;
+  --inverse-2: #241d17;
+  --on-inverse: #efe6d5;
+  --on-inverse-2: rgba(239, 230, 213, .66);
+  --inverse-line: rgba(239, 230, 213, .17);
+  --clay: #9a4418;
+  --scrim: rgba(24, 19, 15, .46);
+  --wash: rgba(27, 22, 17, .05);
+  --wash-2: rgba(27, 22, 17, .09);
+
+  /* status — always shown with an icon and a word */
+  --good: #3f6f3a;
+  --good-soft: rgba(63, 111, 58, .13);
+  --warn: #8a5a00;
+  --warn-soft: rgba(176, 120, 10, .16);
+  --bad: #a23524;
+  --bad-soft: rgba(162, 53, 36, .12);
+
+  /* data series, fixed order (validated for colour-vision deficiency on --surface) */
+  --s1: #b55422; /* terracotta */
+  --s2: #0b8d82; /* lagoon */
+  --s3: #b47d06; /* ochre */
+  --s4: #843e6f; /* plum */
+  --s5: #67832a; /* olive */
+  --s6: #376aaa; /* indigo */
+  --s-muted: #b9ab93;
+  --grid: rgba(27, 22, 17, .1);
+
+  --shadow: 0 1px 0 rgba(27, 22, 17, .03), 0 14px 34px -22px rgba(27, 22, 17, .42);
+  --shadow-lg: 0 24px 60px -24px rgba(20, 15, 10, .5);
+
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-body: 'Jost Variable', 'Avenir Next', Avenir, 'Century Gothic', 'Segoe UI', system-ui, sans-serif;
+
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r: 18px;
+  --r-lg: 26px;
+  --tap: 44px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* Noir — follows the viewer's theme unless the coach pinned a look in Preferences */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-look="sand"]) {
+    color-scheme: dark;
+    --bg: #0f0d0a;
+    --bg-2: #15120e;
+    --surface: #1a1612;
+    --surface-2: #231e18;
+    --field: #120f0c;
+    --line: rgba(236, 226, 208, .12);
+    --line-strong: rgba(236, 226, 208, .3);
+    --ink: #efe6d5;
+    --ink-2: #b6a994;
+    --ink-3: #8d8170;
+    --accent: #e6d9c1;
+    --on-accent: #17120e;
+    --inverse: #e9dfcb;
+    --inverse-2: #dccfb6;
+    --on-inverse: #18130f;
+    --on-inverse-2: rgba(24, 19, 15, .66);
+    --inverse-line: rgba(24, 19, 15, .16);
+    --clay: #d98458;
+    --scrim: rgba(0, 0, 0, .62);
+    --wash: rgba(236, 226, 208, .05);
+    --wash-2: rgba(236, 226, 208, .1);
+    --good: #93b884;
+    --good-soft: rgba(147, 184, 132, .14);
+    --warn: #dfae55;
+    --warn-soft: rgba(223, 174, 85, .15);
+    --bad: #e2806c;
+    --bad-soft: rgba(226, 128, 108, .15);
+    --s1: #d2764a;
+    --s2: #28a6a0;
+    --s3: #c6952c;
+    --s4: #ba6fa2;
+    --s5: #87a54d;
+    --s6: #5d91d4;
+    --s-muted: #5c5346;
+    --grid: rgba(236, 226, 208, .1);
+    --shadow: 0 1px 0 rgba(0, 0, 0, .2);
+    --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .8);
+  }
+}
+:root[data-theme="dark"]:not([data-look="sand"]),
+:root[data-look="noir"] {
+  color-scheme: dark;
+  --bg: #0f0d0a;
+  --bg-2: #15120e;
+  --surface: #1a1612;
+  --surface-2: #231e18;
+  --field: #120f0c;
+  --line: rgba(236, 226, 208, .12);
+  --line-strong: rgba(236, 226, 208, .3);
+  --ink: #efe6d5;
+  --ink-2: #b6a994;
+  --ink-3: #8d8170;
+  --accent: #e6d9c1;
+  --on-accent: #17120e;
+  --inverse: #e9dfcb;
+  --inverse-2: #dccfb6;
+  --on-inverse: #18130f;
+  --on-inverse-2: rgba(24, 19, 15, .66);
+  --inverse-line: rgba(24, 19, 15, .16);
+  --clay: #d98458;
+  --scrim: rgba(0, 0, 0, .62);
+  --wash: rgba(236, 226, 208, .05);
+  --wash-2: rgba(236, 226, 208, .1);
+  --good: #93b884;
+  --good-soft: rgba(147, 184, 132, .14);
+  --warn: #dfae55;
+  --warn-soft: rgba(223, 174, 85, .15);
+  --bad: #e2806c;
+  --bad-soft: rgba(226, 128, 108, .15);
+  --s1: #d2764a;
+  --s2: #28a6a0;
+  --s3: #c6952c;
+  --s4: #ba6fa2;
+  --s5: #87a54d;
+  --s6: #5d91d4;
+  --s-muted: #5c5346;
+  --grid: rgba(236, 226, 208, .1);
+  --shadow: 0 1px 0 rgba(0, 0, 0, .2);
+  --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .8);
+}

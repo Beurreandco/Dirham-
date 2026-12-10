@@ -1,0 +1,40 @@
+/* Charts. Marks are thin, the grid is recessive, labels wear text colours. */
+
+.chart-wrap { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.chart { position: relative; width: 100%; min-width: 0; }
+.chart svg { display: block; overflow: visible; -webkit-user-select: none; user-select: none; }
+.chart--empty { display: grid; place-items: center; border: 1px dashed var(--line-strong); border-radius: var(--r-sm); text-align: center; padding: 12px; }
+.chart__grid { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.chart__axis { stroke: var(--line-strong); stroke-width: 1; shape-rendering: crispEdges; }
+.chart__tick { fill: var(--ink-3); font-size: 11px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.chart__tick--on { fill: var(--ink); font-weight: 500; }
+.chart__line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.chart__dot { stroke: var(--surface); stroke-width: 2; }
+.chart__target { stroke: var(--ink-3); stroke-width: 1.25; stroke-dasharray: 4 4; }
+.chart__cross { stroke: var(--line-strong); stroke-width: 1; }
+.card--sunk .chart__dot { stroke: var(--surface-2); }
+
+.chart__tip {
+  position: absolute; z-index: 5; transform: translate(-50%, -100%); margin-top: -4px;
+  min-width: 132px; max-width: 220px; padding: 8px 11px; border-radius: 12px;
+  background: var(--inverse); color: var(--on-inverse); box-shadow: var(--shadow-lg);
+  font-size: 12.5px; line-height: 1.35; pointer-events: none;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.chart__tip-title { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--on-inverse-2); }
+.chart__tip-row { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.chart__tip .swatch { width: 8px; height: 8px; border-radius: 2px; }
+
+.macrobar { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; }
+.macrobar > span { min-width: 3px; }
+.macrobar > span:first-child { border-radius: 999px 0 0 999px; }
+.macrobar > span:last-child { border-radius: 0 999px 999px 0; }
+.macrobar > span:only-child { border-radius: 999px; }
+
+.heat { display: flex; gap: 4px; }
+.heat__col { display: flex; flex-direction: column; gap: 4px; flex: 1 1 0; min-width: 0; }
+.heat__cell { aspect-ratio: 1; border-radius: 4px; background: var(--wash-2); max-width: 22px; width: 100%; }
+.heat__cell--on { background: var(--ink); }
+
+.photo { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--surface-2); }
+.photo--empty { background: var(--surface-2); background-image: linear-gradient(135deg, transparent 49.5%, var(--line) 49.5% 50.5%, transparent 50.5%); }
