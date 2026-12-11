@@ -38,9 +38,20 @@ export function IconBtn({ label, variant, size, class: cls, children, type, ...r
 
 // ---------- forms ----------
 
+/**
+ * A label passes a tap on its text to the first control inside it. That is right for a text box
+ * (it takes focus) and wrong for a row of buttons, where it would press the first one.
+ */
+function quietLabel(e: MouseEvent): void {
+  const hit = e.target as HTMLElement | null;
+  if (!hit || hit.closest('button, input, select, textarea, a')) return;
+  const first = (e.currentTarget as HTMLElement).querySelector('button, input, select, textarea');
+  if (first?.tagName === 'BUTTON') e.preventDefault();
+}
+
 export function Field({ label, hint, error, children, class: cls }: { label?: string; hint?: ComponentChildren; error?: string | null; children: ComponentChildren; class?: string }) {
   return (
-    <label class={cx('field', cls)}>
+    <label class={cx('field', cls)} onClick={quietLabel}>
       {label ? <span class="field__label">{label}</span> : null}
       {children}
       {error ? <span class="field__error" role="alert">{error}</span> : hint ? <span class="field__hint">{hint}</span> : null}

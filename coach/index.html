@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1" id="viewportMeta">
+<title>Sable coaching studio</title>
+<meta name="claude:search" content="Sable is a private coaching studio app for a personal trainer who works one-on-one. The coach keeps a profile for each client and logs workouts, live training sessions, food diaries, body measurements, progress photos and session packs, with progress charts and a built-in AI assistant. Black and beige boho design with a serif display face. Also known as a personal trainer client tracker, coaching CRM or workout and nutrition log.">
+<meta name="description" content="A private coaching studio: client profiles, workouts, nutrition, progress and an AI assistant.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sable">
+<meta name="theme-color" content="#ece2d0" id="themeColor">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<script>
+/* Apply the saved look before first paint. "auto" follows the viewer or system theme. */
+try {
+  var look = localStorage.getItem('sable.look');
+  if (look === 'sand' || look === 'noir') document.documentElement.setAttribute('data-look', look);
+  var standalone = window.self === window.top && (navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+  if (standalone) {
+    document.getElementById('viewportMeta').setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
+    document.documentElement.classList.add('standalone');
+  }
+} catch (e) {}
+</script>
+  <script type="module" crossorigin src="./assets/index-D1gBAunc.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/style-DD1kNL6E.css">
+</head>
+<body>
+<div id="app"></div>
+</body>
+</html>
