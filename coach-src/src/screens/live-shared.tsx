@@ -86,7 +86,7 @@ export function fieldValue(s: Pick<LoggedSet, 'w' | 'r' | 't' | 'd'>, key: Col['
   const v = s[key];
   if (v == null) return null;
   if (key === 'w') return loadIn(v, u);
-  if (key === 't') return mode === 'cardio' ? round(v / 60, 1) : Math.round(v);
+  if (key === 't') return mode === 'cardio' ? round(v / 60, 2) : Math.round(v);
   return v;
 }
 /** A typed number back into the stored set value. */
