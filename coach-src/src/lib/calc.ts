@@ -228,12 +228,18 @@ export function weightTrend(entries: BodyEntry[], days = 42, on: ISODate = today
   return r ? round(r.slope * 7, 2) : null;
 }
 
-/** Centered-ish moving average used to smooth scale weight. */
+/**
+ * Smooths scale weight into a trend line. Each point is a straight-line fit through its
+ * neighbours (up to `window` readings either side), so the line follows a steady loss or
+ * gain without trailing behind it the way a plain moving average does.
+ */
 export function smooth(values: number[], window = 5): number[] {
-  return values.map((_, i) => {
-    const a = Math.max(0, i - window + 1);
-    const slice = values.slice(a, i + 1);
-    return sum(slice) / slice.length;
+  const half = Math.max(1, Math.floor(window / 2));
+  return values.map((v, i) => {
+    const a = Math.max(0, i - half), b = Math.min(values.length - 1, i + half);
+    if (b - a < 2) return v;
+    const fit = regression(values.slice(a, b + 1).map((y, k) => ({ x: a + k, y })));
+    return fit ? fit.slope * i + fit.intercept : v;
   });
 }
 

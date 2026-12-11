@@ -1,1 +1,158 @@
 /* Nutrition: food picker, diary, meal plans, targets. Class prefix nu-. */
+
+/* ---------- the Nutrition tab of a client ---------- */
+.nu-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; min-height: var(--tap); }
+.nu-bar__nav { flex: 1 1 100%; min-width: 0; }
+@media (min-width: 720px) {
+  .nu-bar { justify-content: flex-start; }
+  .nu-bar__nav { flex: 0 1 340px; margin-left: auto; }
+}
+
+/* Small controls keep their look and get a full-height tap area. */
+.nu .btn--sm, .nu .seg__btn, .nu .chip { position: relative; }
+.nu .btn--sm::after, .nu .seg__btn::after, .nu .chip::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--tap); transform: translateY(-50%); }
+.nu .chips--scroll { padding-top: 6px; padding-bottom: 6px; margin-top: -4px; margin-bottom: -4px; }
+
+/* calories and macros for one day */
+.nu-day { display: flex; flex-direction: column; gap: 20px; }
+.nu-day__top { display: flex; align-items: center; gap: 22px; }
+.nu-day__figs { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.nu-ring { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.nu-ring__num { font-size: 30px; font-weight: 450; line-height: 1; letter-spacing: -.01em; }
+.nu-macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.nu-macro { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.nu-macro__label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.nu-macro__val { font-size: 14.5px; white-space: nowrap; }
+.nu-prompt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 14px; border-radius: var(--r-sm); background: var(--surface-2); }
+.nu-prompt > .stack { flex: 1 1 200px; }
+@media (min-width: 720px) {
+  .nu-day__top { gap: 32px; }
+  .nu-day__figs { flex-direction: row; gap: 40px; }
+  .nu-macros { gap: 22px; }
+}
+
+/* meals: the diary and the meal plan editor share these */
+.nu-meals { display: flex; flex-direction: column; gap: 12px; }
+.nu-mealgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (min-width: 720px) { .nu-mealgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.nu-meal { display: flex; flex-direction: column; }
+.nu-meal__head { display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 8px 16px; }
+.nu-meal__head > .iconbtn { margin-right: -6px; }
+.nu-meal__name { flex: 1 1 0; min-width: 0; font-weight: 500; }
+.nu-meal .list { border-top: 1px solid var(--line); }
+.nu-meal__empty { padding: 0 16px 14px; }
+.nu-meal__add {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  min-height: 48px; padding: 0 16px; border-top: 1px solid var(--line);
+  font-size: 14.5px; font-weight: 500; letter-spacing: .02em; color: var(--ink-2);
+  transition: background .15s var(--ease), color .15s var(--ease);
+}
+.nu-meal__add:hover { background: var(--wash); color: var(--ink); }
+.nu-entry { min-height: 58px; text-align: left; }
+.nu-entry__kcal { flex: none; display: inline-flex; align-items: baseline; gap: 3px; font-size: 15px; font-weight: 500; }
+.nu-entry__unit { font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.nu-entry:focus-visible, .nu-meal__add:focus-visible, .nu-habit:focus-visible { outline-offset: -3px; }
+.nu-tag, .nu-mine {
+  display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; vertical-align: 2px;
+  background: var(--wash-2); color: var(--ink-2); font-size: 11px; font-weight: 500; letter-spacing: .04em; line-height: 1.5;
+}
+
+/* water and habits */
+.nu-water { display: flex; align-items: center; gap: 8px; }
+.nu-water > .btn { flex: 1 1 0; padding: 0 10px; }
+.nu-water__less { width: var(--tap); height: var(--tap); }
+.nu-habit { min-height: 56px; text-align: left; }
+.nu-habit__box {
+  width: 26px; height: 26px; flex: none; display: grid; place-items: center;
+  border-radius: var(--r-xs); border: 1.5px solid var(--line-strong); color: var(--on-accent);
+  transition: background .2s var(--ease), border-color .2s var(--ease);
+}
+.nu-habit--on .nu-habit__box { background: var(--accent); border-color: var(--accent); }
+.nu-habit--on .row__title { color: var(--ink-2); }
+.nu-habit__foot { padding: 10px 16px 12px; border-top: 1px solid var(--line); }
+
+/* the week */
+.nu-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+/* the client's own meal plan */
+.nu-cplan__head { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.nu-cplan .chips--scroll { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+.nu-cplan__meal { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--line); }
+.nu-cplan__items { display: flex; flex-direction: column; gap: 5px; font-size: 14px; line-height: 1.35; }
+.nu-cplan__items li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.nu-cplan__items li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.nu-cplan__foot { padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+@media (min-width: 720px) {
+  .nu-cplan__head { padding: 20px 20px 16px; }
+  .nu-cplan .chips--scroll { margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; }
+  .nu-cplan__meal, .nu-cplan__foot { padding-left: 20px; padding-right: 20px; }
+}
+
+/* ---------- amounts ---------- */
+.nu-qty { display: grid; grid-template-columns: var(--tap) minmax(56px, 1fr) var(--tap); align-items: center; gap: 6px; min-width: 0; }
+.nu-qty__btn {
+  width: var(--tap); height: var(--tap); border-radius: 999px; display: grid; place-items: center;
+  background: var(--wash-2); color: var(--ink);
+  transition: transform .15s var(--ease), background .2s var(--ease);
+}
+.nu-qty__btn:active:not(:disabled) { transform: scale(.94); }
+.nu-qty__btn:disabled { opacity: .35; cursor: not-allowed; }
+.nu-qty .input { padding: 0 6px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.nu-amount { display: flex; flex-direction: column; gap: 14px; }
+.nu-amount__row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.nu-amount__row > .nu-qty { flex: 0 0 190px; }
+.nu-amount__sum { flex: 1 1 130px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nu-chip-sub { font-size: 12px; opacity: .7; font-variant-numeric: tabular-nums; }
+.nu-macrofields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; }
+.nu-macrofields__kcal { grid-column: 1 / -1; }
+.nu-macrofields .field__control--suffix .input { padding-right: 34px; }
+.nu-macrofields__kcal .field__control--suffix .input { padding-right: 52px; }
+
+/* ---------- the food picker ---------- */
+.nu-pick { gap: 14px; }
+.nu-pick__bar {
+  position: sticky; top: 0; z-index: 3; display: flex; flex-direction: column; gap: 10px;
+  margin: 0 -20px; padding: 6px 20px 8px; background: var(--bg);
+}
+.nu-pick__bar .chips--scroll { margin: 0 -20px; padding: 2px 20px; }
+.nu-pick__sum { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nu-foods { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.nu-food { border-bottom: 1px solid var(--line); transition: background .2s var(--ease); }
+.nu-food:last-child { border-bottom: 0; }
+.nu-food--open { background: var(--surface-2); }
+.nu-food__row { display: flex; align-items: center; gap: 8px; padding-right: 10px; }
+.nu-food__main { flex: 1 1 0; min-width: 0; min-height: 62px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 9px 4px 9px 16px; text-align: left; }
+.nu-food__main:focus-visible { outline-offset: -3px; }
+.nu-food__row > .iconbtn { width: var(--tap); height: var(--tap); }
+.nu-food__more { display: flex; flex-direction: column; gap: 14px; padding: 4px 16px 16px; }
+.nu-none { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--r); background: var(--surface-2); }
+.nu-photo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.nu-photo__thumb { position: relative; width: 84px; height: 84px; flex: none; overflow: hidden; border-radius: var(--r-sm); border: 1px solid var(--line); }
+.nu-photo__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.nu-photo__x { position: absolute; top: 4px; right: 4px; }
+.nu-est { display: flex; flex-direction: column; gap: 8px; }
+.nu-est__nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sheet__foot > .btn.nu-foot-icon { flex: none; width: var(--tap); padding: 0; }
+
+/* ---------- targets ---------- */
+.nu-calc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+/* ---------- meal plans ---------- */
+.nu-planmeta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 720px) { .nu-planmeta { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; } }
+.nu-plans { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; }
+.nu-plan { display: flex; flex-direction: column; gap: 14px; }
+.nu-plan__main { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; text-align: left; }
+.nu-plan__badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.nu-plan__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* ---------- the library tabs ---------- */
+.nu-libbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.nu-libbar > .grow { flex: 1 1 160px; }
+.card.nu-foodlist { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; overflow: hidden; }
+.nu-foodlist > .row { padding-left: 16px; padding-right: 16px; margin-bottom: -1px; text-align: left; }
+.nu-foodlist > .row:focus-visible { outline-offset: -3px; }
+@media (min-width: 960px) {
+  .card.nu-foodlist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nu-foodlist > .row:nth-child(odd) { border-right: 1px solid var(--line); }
+}

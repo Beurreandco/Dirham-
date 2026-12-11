@@ -19,6 +19,7 @@ import { AiOnly } from '../ui/ai-ui';
 import { MacroBar } from '../ui/charts';
 import { Banner, Button, Card, Chip, Field, NumInput, Seg, Select } from '../ui/kit';
 import { SheetFrame, confirm, openSheet, toast } from '../ui/overlays';
+import { Group } from './nutrition-food';
 
 export { FoodsLibrary, openFoodPicker } from './nutrition-food';
 export { MealPlansLibrary, openAssignMealPlan, openMealPlanEditor } from './nutrition-plans';
@@ -92,16 +93,16 @@ function TargetsSheet({ client, close }: { client: Client; close: () => void }) 
   return (
     <SheetFrame title="Daily targets" eyebrow={client.name} onClose={close}
       foot={<>
-        {existing ? <Button variant="danger" onClick={() => void remove()} aria-label="Remove the targets"><Trash2 size={16} /></Button> : null}
+        {existing ? <Button variant="danger" class="nu-foot-icon" onClick={() => void remove()} aria-label="Remove the targets"><Trash2 size={16} /></Button> : null}
         <Button variant="primary" block onClick={save}>Save targets</Button>
       </>}>
       <div class="stack stack-20">
         <section class="stack stack-12">
           <div class="rowx rowx-8"><Calculator size={18} class="faint" /><span class="eyebrow">Work it out</span></div>
           <div class="form-grid">
-            <Field label="Sex">
+            <Group label="Sex">
               <Seg block label="Sex" value={sex || 'x'} onChange={v => setSex(v === 'x' ? '' : v)} options={[{ value: 'f', label: 'Female' }, { value: 'm', label: 'Male' }, { value: 'x', label: '–' }]} />
-            </Field>
+            </Group>
             <Field label="Age"><NumInput value={age} onChange={setAge} suffix="yrs" min={0} max={110} dp={0} /></Field>
             <Field label="Height"><NumInput value={height} onChange={setHeight} suffix={lu} min={0} max={300} dp={1} /></Field>
             <Field label="Weight"><NumInput value={weight} onChange={setWeight} suffix={wu} min={0} max={700} dp={1} /></Field>

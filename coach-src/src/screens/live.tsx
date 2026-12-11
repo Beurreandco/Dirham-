@@ -16,7 +16,7 @@ import { clone, debounce, fmtCompact, kgTo, plural, uid } from '../lib/util';
 import { addWorkoutLog, logActivity, newSession, packToCharge, readDraft, saveDraft, setSessionStatus, toLoggedItems } from '../store/actions';
 import { inClaude } from '../store/backend';
 import { sessionsOn } from '../store/selectors';
-import { ensureCalendar, ensureClient, getState, goBack, navigate, useStore } from '../store/store';
+import { ensureCalendar, ensureClient, flushAll, getState, goBack, navigate, useStore } from '../store/store';
 import type { Client, ExerciseRecord, ID, LoggedItem, LoggedSet, PlanDay, Session, State, WorkoutItem, WorkoutTemplate } from '../store/types';
 import { Avatar, Badge, Banner, Button, Card, Empty, Field, IconBtn, Loading, Meter, NumInput, Stat, Switch, TextArea, TextInput, cx, useTick } from '../ui/kit';
 import { Weights } from '../ui/motifs';
@@ -338,8 +338,9 @@ function Running({ client, initial }: { client: Client; initial: LiveDraft }) {
 
   // Keep the draft safe when the app is put away, and make sure the linked booking is at hand for the end.
   useEffect(() => {
-    const flush = () => { if (document.visibilityState === 'hidden') saver.flush(); };
-    const leave = () => saver.flush();
+    // The store's own "save everything" listeners run before these, so push the draft through again once it is queued.
+    const flush = () => { if (document.visibilityState === 'hidden') { saver.flush(); void flushAll(); } };
+    const leave = () => { saver.flush(); void flushAll(); };
     document.addEventListener('visibilitychange', flush);
     window.addEventListener('pagehide', leave);
     if (initial.sessionId) void ensureCalendar(monthKey(initial.sessionDate ?? initial.date)).catch(() => {});
@@ -554,7 +555,7 @@ function Running({ client, initial }: { client: Client; initial: LiveDraft }) {
           <span class="t-h4">{draft.name}</span>
           <span class="t-micro faint truncate">{client.name} · {logMode ? `Logging for ${fmtDate(draft.date)}` : <Elapsed since={draft.startedAt} />}</span>
         </div>
-        <Button size="sm" variant={allDone ? 'primary' : 'soft'} onClick={() => void finish()}>{logMode ? 'Save' : 'Finish'}</Button>
+        <Button size="sm" class="live-tap" variant={allDone ? 'primary' : 'soft'} onClick={() => void finish()}>{logMode ? 'Save' : 'Finish'}</Button>
         <IconBtn label="Session options" onClick={more}><Ellipsis size={22} /></IconBtn>
       </div>
 
@@ -730,7 +731,9 @@ export function LiveSession({ clientId }: { clientId: string }) {
     return <Frame client={client} clientId={clientId}><Banner tone="bad">This client's data could not be loaded. <button type="button" class="linkish" onClick={loadAll}>Try again</button></Banner></Frame>;
   }
   if (status !== 'ready') return <Frame client={client} clientId={clientId}><Loading label="Opening the session" /></Frame>;
-  if (!initial) {
+  // Read the draft in the same pass the data arrives in, so a reload never flashes "No session in progress".
+  const current = initial ?? (readDraft(clientId) as LiveDraft | null);
+  if (!current) {
     return (
       <Frame client={client} clientId={clientId}>
         <Empty art={<Weights />} title="No session in progress" action={<Button variant="primary" onClick={() => openStartPicker(client)}><Play size={16} />Start a session</Button>}>
@@ -739,5 +742,5 @@ export function LiveSession({ clientId }: { clientId: string }) {
       </Frame>
     );
   }
-  return <Running key={initial.startedAt} client={client} initial={initial} />;
+  return <Running key={current.startedAt} client={client} initial={current} />;
 }

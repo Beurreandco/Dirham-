@@ -34,7 +34,8 @@ export const macroText = (m: { p: number; c: number; f: number }): string => `P 
 export function amountText(e: { qty: number; unit: string; grams?: number | null; foodId?: string | null }): string {
   const q = fmtNum(e.qty, 2);
   if (isMass(e.unit)) return `${q} ${e.unit}`;
-  const base = /^\d/.test(e.unit) ? (e.qty === 1 ? e.unit : `${q} × ${e.unit.replace(/^1 /, '')}`) : `${q} ${e.unit}`;
+  const word = e.unit === 'serving' && e.qty !== 1 ? 'servings' : e.unit;
+  const base = /^\d/.test(e.unit) ? (e.qty === 1 ? e.unit : `${q} × ${e.unit.replace(/^1 /, '')}`) : `${q} ${word}`;
   if (!e.grams) return base;
   const ml = e.foodId ? !!getFood(e.foodId, getState().customFoods)?.ml : false;
   return `${base} · ${fmtNum(e.grams)} ${ml ? 'ml' : 'g'}`;
@@ -77,6 +78,17 @@ function pickedFrom(food: Food, unitKey: string, qty: number): Picked {
 function defaultPick(food: Food, prev?: Picked | null): Picked {
   const a = startAmount(food, prev);
   return pickedFrom(food, a.unit, a.qty ?? 0);
+}
+
+/** A labelled set of buttons. Not a <label>: that would hand a tap on its text to the first button inside it. */
+export function Group({ label, hint, children }: { label: string; hint?: ComponentChildren; children: ComponentChildren }) {
+  return (
+    <div class="field">
+      <span class="field__label">{label}</span>
+      {children}
+      {hint ? <span class="field__hint">{hint}</span> : null}
+    </div>
+  );
 }
 
 /** A number with minus and plus buttons that tolerates half-typed decimals. */
@@ -182,9 +194,9 @@ function FoodFields({ d, set, error }: { d: FoodDraft; set: (patch: Partial<Food
       </Field>
       <div class="form-grid">
         <Field label="Category"><Select value={d.cat} onChange={v => set({ cat: v })} options={CAT_OPTIONS} /></Field>
-        <Field label="Measured in">
+        <Group label="Measured in">
           <Seg block label="Measured in" value={d.ml ? 'ml' : 'g'} onChange={v => set({ ml: v === 'ml' })} options={[{ value: 'g', label: 'Grams' }, { value: 'ml', label: 'Millilitres' }]} />
-        </Field>
+        </Group>
       </div>
       <div class="form-grid">
         <Field label="One serving is called" hint="Optional. For example: 1 bar, 1 cup, 1 plate.">
@@ -194,9 +206,9 @@ function FoodFields({ d, set, error }: { d: FoodDraft; set: (patch: Partial<Food
           <NumInput value={d.servG} onChange={v => set({ servG: v })} suffix={unit} min={0} max={5000} dp={1} />
         </Field>
       </div>
-      <Field label="The numbers below are per">
+      <Group label="The numbers below are per">
         <Seg block label="Numbers are per" value={d.basis} onChange={v => set({ basis: v })} options={[{ value: '100', label: `100 ${unit}` }, { value: 'serving', label: 'One serving' }]} />
-      </Field>
+      </Group>
       <div class="nu-macrofields">
         <Field label="Calories" hint={d.k == null && fromMacros > 0 ? `About ${fmtNum(Math.round(fromMacros))} kcal from the macros` : undefined} class="nu-macrofields__kcal">
           <NumInput value={d.k} onChange={v => set({ k: v })} suffix="kcal" min={0} max={cap} dp={0} />
@@ -665,9 +677,9 @@ function AmountSheet({ title, eyebrow, item, meal: firstMeal, canDelete, close }
       </>}>
       <div class="stack stack-16">
         {meal ? (
-          <Field label="Meal">
+          <Group label="Meal">
             <Seg block label="Meal" value={meal} onChange={setMeal} options={MEALS.map(m => ({ value: m, label: MEAL_LABEL[m] }))} />
-          </Field>
+          </Group>
         ) : null}
         {food ? (
           <FoodAmount food={food} prev={item} onChange={setFromFood} />
@@ -675,7 +687,7 @@ function AmountSheet({ title, eyebrow, item, meal: firstMeal, canDelete, close }
           <>
             <Field label="Name"><TextInput value={d.name} onInput={v => setD(x => ({ ...x, name: v }))} maxLength={80} autoComplete="off" /></Field>
             <div class="form-grid">
-              <Field label="Amount" hint="Changing the amount scales the numbers below."><Qty value={d.qty} onChange={setQty} step={isMass(d.unit) ? 10 : 0.5} label="amount" /></Field>
+              <Group label="Amount" hint="Changing the amount scales the numbers below."><Qty value={d.qty} onChange={setQty} step={isMass(d.unit) ? 10 : 0.5} label="amount" /></Group>
               <Field label="Unit"><TextInput value={d.unit} onInput={v => setD(x => ({ ...x, unit: v }))} maxLength={16} autoComplete="off" placeholder="serving" /></Field>
             </div>
             <div class="nu-macrofields">

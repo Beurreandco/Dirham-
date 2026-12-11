@@ -16,6 +16,11 @@
 .onb__steps span { height: 3px; flex: 1; border-radius: 3px; background: var(--line-strong); opacity: .5; }
 .onb__steps span[data-on="true"] { background: var(--ink); opacity: 1; }
 .onb__actions { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 10px; }
+@media (max-height: 780px) and (max-width: 959px) {
+  .onb__art { min-height: 150px; padding-top: 22px; }
+  .onb__art > svg { width: min(30vw, 128px); }
+  .onb__body { gap: 14px; }
+}
 .choice { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 16px; border-radius: var(--r); border: 1px solid var(--line-strong); background: var(--surface); text-align: left; transition: border-color .2s var(--ease), background .2s var(--ease); }
 .choice[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .choice__icon { width: 42px; height: 42px; border-radius: 999px 999px 10px 10px; background: var(--surface-2); display: grid; place-items: center; flex: none; }

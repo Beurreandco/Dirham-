@@ -19,7 +19,7 @@ import { Badge, Banner, Button, Card, Chip, Empty, Field, IconBtn, Meter, NumInp
 import { Bowl } from '../ui/motifs';
 import { SheetFrame, confirm, menu, openSheet, toast } from '../ui/overlays';
 import { pickClient } from './clients';
-import { amountText, kcalText, macroText, openAmountEditor, openFoodChooser, toPicked, type Picked } from './nutrition-food';
+import { Group, amountText, kcalText, macroText, openAmountEditor, openFoodChooser, toPicked, type Picked } from './nutrition-food';
 
 // ------------------------------------------------------------------ figures
 
@@ -121,8 +121,8 @@ function DraftPlanSheet({ clientId: fixed, targetKcal, close }: DraftOpts & { cl
           <NumInput value={kcal} onChange={setKcal} suffix="kcal" min={0} max={7000} dp={0} placeholder="e.g. 1800" />
         </Field>
         <div class="form-grid">
-          <Field label="Different days"><Stepper label="days" value={days} min={1} max={MAX_DAYS} onChange={setDays} format={v => plural(v, 'day')} /></Field>
-          <Field label="Meals a day"><Stepper label="meals a day" value={meals} min={2} max={6} onChange={setMeals} format={v => plural(v, 'meal')} /></Field>
+          <Group label="Different days"><Stepper label="days" value={days} min={1} max={MAX_DAYS} onChange={setDays} format={v => plural(v, 'day')} /></Group>
+          <Group label="Meals a day"><Stepper label="meals a day" value={meals} min={2} max={6} onChange={setMeals} format={v => plural(v, 'meal')} /></Group>
         </div>
         <Field label="Likes, dislikes and anything to avoid">
           <TextArea value={prefs} onInput={setPrefs} rows={3} maxLength={600} placeholder="e.g. Halal, no fish, cooks once a day, likes Lebanese food, lactose is fine" />
@@ -225,7 +225,7 @@ function PlanEditor({ plan, clientId, assigned, close }: EditorOpts & { close: (
     setDi(0);
   };
 
-  const save = () => {
+  const save = async () => {
     const name = p.name.trim().replace(/\s+/g, ' ');
     const cleaned = days
       .map((d, i) => ({ name: d.name.trim().slice(0, 40) || `Day ${i + 1}`, meals: d.meals.filter(m => m.items.length).map((m, j) => ({ name: m.name.trim().slice(0, 40) || `Meal ${j + 1}`, items: m.items })) }))
@@ -235,6 +235,8 @@ function PlanEditor({ plan, clientId, assigned, close }: EditorOpts & { close: (
     const now = nowISO();
     const out: PlanX = { ...p, name: name.slice(0, 80), note: (p.note ?? '').trim().slice(0, 800), targetKcal: target, days: cleaned, updatedAt: now };
     if (clientId) {
+      const current = assigned ? null : getState().clientData[clientId]?.mealPlan ?? null;
+      if (current && !(await confirm({ title: 'Replace the current meal plan?', body: `${firstName(client?.name ?? 'This client')} is on “${current.name}”. The food diary is not touched.`, confirm: 'Replace' }))) return;
       assignMealPlan(clientId, out);
       if (!assigned && keep) saveMealPlan({ ...clone(out), id: uid() });
       toast(assigned ? 'Meal plan updated' : `Meal plan set for ${firstName(client?.name ?? 'the client')}`);
@@ -255,7 +257,7 @@ function PlanEditor({ plan, clientId, assigned, close }: EditorOpts & { close: (
   return (
     <SheetFrame title={isNew ? 'New meal plan' : 'Edit meal plan'} eyebrow={client ? client.name : 'Library'} onClose={() => void leave()}
       headEnd={<AiOnly><Button size="sm" variant="soft" onClick={() => void draft()}><Sparkles size={15} />Draft</Button></AiOnly>}
-      foot={<Button variant="primary" block onClick={save}>{clientId && !assigned ? `Save for ${firstName(client?.name ?? 'client')}` : 'Save meal plan'}</Button>}>
+      foot={<Button variant="primary" block onClick={() => void save()}>{clientId && !assigned ? `Save for ${firstName(client?.name ?? 'client')}` : 'Save meal plan'}</Button>}>
       <div class="stack stack-16">
         <div class="nu-planmeta">
           <Field label="Name">
@@ -312,7 +314,7 @@ function PlanEditor({ plan, clientId, assigned, close }: EditorOpts & { close: (
                               <span class="row__title">{it.name}</span>
                               <span class="row__sub num">{amountText(toPicked(it))} · {macroText(it)}</span>
                             </span>
-                            <span class="nu-entry__kcal num">{fmtNum(it.kcal)}</span>
+                            <span class="nu-entry__kcal num">{fmtNum(it.kcal)}<span class="nu-entry__unit">kcal</span></span>
                           </button>
                         ))}
                       </div>
