@@ -252,10 +252,10 @@ function FinishSheet({ client, draft, booking, records, close }: {
         ) : pack ? (
           <div class="setting">
             <div class="setting__text">
-              <span class="strong">Use one session from {pack.label}</span>
-              <span class="t-small muted">{packLeft === 0 && f.charge ? 'That is the last one in this pack.' : `${plural(packLeft, 'session')} left in it${f.charge ? ' after this' : ''}.`}</span>
+              <span class="strong">Count it against the pack</span>
+              <span class="t-small muted">{pack.label} · {packLeft === 0 && f.charge ? 'this is the last one' : `${plural(packLeft, 'session')} left${f.charge ? ' after this' : ''}`}</span>
             </div>
-            <Switch label={`Use one session from ${pack.label}`} checked={f.charge} onChange={v => set({ charge: v })} />
+            <Switch label="Count it against the pack" checked={f.charge} onChange={v => set({ charge: v })} />
           </div>
         ) : client.packs.length ? (
           <Banner tone="warn" icon={<CircleAlert size={18} />}>{client.name.split(' ')[0]} has no sessions left in a pack, so this one is not counted against any. Add a pack from their profile.</Banner>

@@ -125,6 +125,11 @@ export function ago(s: ISODate | undefined | null, base: ISODate = today()): str
   if (n < 365) return `${Math.round(n / 30)} months ago`;
   return `${(n / 365).toFixed(1)} years ago`;
 }
+/** Local clock time ('HH:MM') of a full timestamp, for showing when something started. */
+export function clockOf(stamp: string | undefined | null): string {
+  const d = stamp ? new Date(stamp) : null;
+  return d && !isNaN(d.getTime()) ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
+}
 export function fmtTime(t: string | undefined | null): string {
   if (!t) return '';
   const [h, m] = t.split(':').map(Number);

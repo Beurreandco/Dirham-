@@ -66,7 +66,7 @@ svg.lucide { stroke-width: 1.6px; flex: none; }
 
 /* ---------- layout helpers ---------- */
 .stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.stack-4 { gap: 4px; } .stack-6 { gap: 6px; } .stack-8 { gap: 8px; } .stack-16 { gap: 16px; } .stack-20 { gap: 20px; } .stack-24 { gap: 24px; } .stack-32 { gap: 32px; }
+.stack-4 { gap: 4px; } .stack-6 { gap: 6px; } .stack-8 { gap: 8px; } .stack-12 { gap: 12px; } .stack-16 { gap: 16px; } .stack-20 { gap: 20px; } .stack-24 { gap: 24px; } .stack-32 { gap: 32px; }
 .rowx { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .rowx-4 { gap: 4px; } .rowx-6 { gap: 6px; } .rowx-8 { gap: 8px; } .rowx-12 { gap: 12px; } .rowx-16 { gap: 16px; }
 .rowx--top { align-items: flex-start; }

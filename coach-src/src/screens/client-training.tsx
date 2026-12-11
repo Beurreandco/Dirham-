@@ -177,7 +177,7 @@ export function ClientTraining({ client }: { client: Client }): VNode {
     const to = addDays(on, -(WEEKS - 1 - i) * 7), from = addDays(to, -6);
     return { key: from, label: fmtDate(from, 'short'), value: n, tip: i === WEEKS - 1 ? 'Last 7 days' : `${fmtDate(from, 'short')} – ${fmtDate(to, 'short')}` };
   });
-  const planned = plan && prog && !prog.ended && !prog.upcoming ? plan.weekdays.length || plan.days.length : 0;
+  const planned = plan && prog && !prog.ended && !prog.upcoming ? (plan.weekdays ?? []).length || plan.days.length : 0;
 
   // history, newest month first
   const months = useMemo(() => {
@@ -539,7 +539,7 @@ function LogSheet({ log, close }: { log: WorkoutLog; close: () => void }) {
 
 /** Show one logged workout with everything that can be done with it. The log carries its client's id. */
 export function openLogDetail(log: WorkoutLog): void {
-  void openSheet(ctl => <LogSheet log={log} close={() => ctl.close()} />, { tall: true });
+  void openSheet(ctl => <LogSheet log={log} close={() => ctl.close()} />);
 }
 
 // ------------------------------------------------------------------ choosing what to start
@@ -572,8 +572,9 @@ function StartSheet({ client, session, close }: { client: Client; session?: Sess
   const nextDay = useMemo(() => nextPlanDay(plan, logs), [plan, logs]);
   const draft = ready ? readDraft(client.id) : null;
   const last = logs[0];
-  const library = useMemo(() => Object.values(templates).sort((a, b) => a.name.localeCompare(b.name)), [templates]);
-  const found = q.trim() ? library.filter(t => matches(`${t.name} ${t.tags.join(' ')} ${t.items.map(i => i.name).join(' ')}`, q)) : library;
+  // Library workouts can come from the assistant or a restored backup, so do not trust their optional parts to be there.
+  const library = useMemo(() => Object.values(templates).filter(t => !!t && Array.isArray(t.items)).sort((a, b) => a.name.localeCompare(b.name)), [templates]);
+  const found = q.trim() ? library.filter(t => matches(`${t.name} ${(t.tags ?? []).join(' ')} ${t.items.map(i => i.name).join(' ')}`, q)) : library;
   const first = firstOf(client.name);
 
   const go = (opts: StartOptions) => { startSession(client.id, session ? { ...opts, session } : opts); close(); };
@@ -657,7 +658,7 @@ function StartSheet({ client, session, close }: { client: Client; session?: Sess
                 <div class="list">
                   {found.map(t => (
                     <PickRow key={t.id} icon={<span class="row__icon"><Dumbbell size={18} /></span>} title={t.name}
-                      sub={[itemsLine(t.items), t.minutes ? fmtDuration(t.minutes) : '', t.tags.slice(0, 2).join(', ')].filter(Boolean).join(' · ')} onClick={() => go({ template: t })} />
+                      sub={[itemsLine(t.items), t.minutes ? fmtDuration(t.minutes) : '', (t.tags ?? []).slice(0, 2).join(', ')].filter(Boolean).join(' · ')} onClick={() => go({ template: t })} />
                   ))}
                 </div>
               </Card>

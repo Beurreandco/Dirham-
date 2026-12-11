@@ -331,6 +331,9 @@ export async function updateWorkoutLog(prev: WorkoutLog, patch: Partial<LogInput
 export async function deleteWorkoutLog(log: WorkoutLog): Promise<void> {
   await ensureAllWorkouts(log.clientId);
   mutate(clientPath(log.clientId, `workouts/${monthKey(log.date)}`), d => { if (d?.items) delete d.items[log.id]; return d ?? null; }, 0);
+  // The booking stays done and paid for; it just no longer points at a workout that is gone.
+  const linked = Object.values(getState().calendar).flatMap(month => Object.values(month)).find(x => x.logId === log.id);
+  if (linked) putSession({ ...linked, logId: null });
   await rebuildRecords(log.clientId);
   refreshWorkoutStats(log.clientId);
 }
@@ -343,9 +346,17 @@ export function saveDraft(clientId: ID, draft: SessionDraft | null): void {
 
 /** The newest copy of an in-progress session, from storage or from this device. */
 export function readDraft(clientId: ID): SessionDraft | null {
-  const stored = getState().clientData[clientId]?.draft ?? null;
+  const data = getState().clientData[clientId];
+  const stored = data?.draft ?? null;
   let local: SessionDraft | null = null;
   try { const raw = safeLocal('sable.draft.' + clientId); if (raw) local = JSON.parse(raw) as SessionDraft; } catch { local = null; }
+  if (local && !stored) {
+    // A copy left behind on this device: the session was finished somewhere else, or abandoned long ago.
+    const started = local.startedAt;
+    const finished = !!data && Object.values(data.workouts).some(month => Object.values(month).some(l => l.startedAt === started));
+    const stale = Date.now() - Date.parse(local.updatedAt) > 18 * 3600_000;
+    if (finished || stale) { safeLocal('sable.draft.' + clientId, null); return null; }
+  }
   if (local && (!stored || local.updatedAt > stored.updatedAt)) return local;
   return stored;
 }

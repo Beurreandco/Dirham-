@@ -8,7 +8,7 @@ import {
 import { openAssistant } from '../ai/seed';
 import { GOAL_LABEL, LEVEL_LABEL } from '../data/library';
 import { creditsLeft, nextPlanDay, planProgress, unpaidTotal, weekStreak, weeksToTarget, weightTrend } from '../lib/calc';
-import { ageFrom, diffDays, fmtDate, fmtTime, nowISO, relDay, relDayLower, startOfWeek, today } from '../lib/dates';
+import { ageFrom, clockOf, diffDays, fmtDate, fmtTime, nowISO, relDay, relDayLower, startOfWeek, today } from '../lib/dates';
 import { clamp, fmtCompact, fmtMoney, kgTo, plural, showLength, showWeight, uid } from '../lib/util';
 import { deleteClient, deleteNote, patchClient, readDraft, saveNote, savePack } from '../store/actions';
 import { attentionFor, bodyOf, logsOf, nextSessionFor, notesOf, type Attention } from '../store/selectors';
@@ -86,7 +86,7 @@ function Overview({ client, cd }: { client: Client; cd: ClientData }) {
       {draft ? (
         <Banner tone="good" icon={<Play size={18} />}>
           <div class="rowx rowx-12 rowx--between">
-            <span><span class="strong">Session in progress</span><br /><span class="t-small">{draft.name} · started {fmtTime(draft.startedAt.slice(11, 16)) || relDay(draft.date)}</span></span>
+            <span><span class="strong">Session in progress</span><br /><span class="t-small">{draft.name} · started {fmtTime(clockOf(draft.startedAt)) || relDay(draft.date)}</span></span>
             <Button size="sm" variant="primary" onClick={() => navigate({ page: 'live', id: client.id })}>Resume</Button>
           </div>
         </Banner>
