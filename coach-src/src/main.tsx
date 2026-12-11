@@ -33,6 +33,6 @@ render(<App />, document.getElementById('app')!);
 void boot();
 
 // Offline support for the home-screen install. Inside Claude the platform serves the page, and service workers are off.
-if (!inClaude() && 'serviceWorker' in navigator && location.protocol === 'https:') {
+if (!inClaude() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}); });
 }

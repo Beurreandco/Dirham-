@@ -91,7 +91,7 @@ function TargetsSheet({ client, close }: { client: Client; close: () => void }) 
   };
 
   return (
-    <SheetFrame title="Daily targets" eyebrow={client.name} onClose={close}
+    <SheetFrame bodyClass="nu" title="Daily targets" eyebrow={client.name} onClose={close}
       foot={<>
         {existing ? <Button variant="danger" class="nu-foot-icon" onClick={() => void remove()} aria-label="Remove the targets"><Trash2 size={16} /></Button> : null}
         <Button variant="primary" block onClick={save}>Save targets</Button>

@@ -106,7 +106,7 @@ function DraftPlanSheet({ clientId: fixed, targetKcal, close }: DraftOpts & { cl
   };
 
   return (
-    <SheetFrame title="Draft a meal plan" eyebrow="Assistant" onClose={() => close()}
+    <SheetFrame bodyClass="nu" title="Draft a meal plan" eyebrow="Assistant" onClose={() => close()}
       foot={task.busy
         ? <><div class="nu-pick__sum"><Thinking label="Writing the plan" /></div><Button onClick={task.stop}><Square size={14} />Stop</Button></>
         : <Button variant="primary" block onClick={() => void go()}><Sparkles size={16} />{asked ? 'Try again' : 'Write the plan'}</Button>}>
@@ -255,7 +255,7 @@ function PlanEditor({ plan, clientId, assigned, close }: EditorOpts & { close: (
   const diff = target ? totals.kcal - target : 0;
 
   return (
-    <SheetFrame title={isNew ? 'New meal plan' : 'Edit meal plan'} eyebrow={client ? client.name : 'Library'} onClose={() => void leave()}
+    <SheetFrame bodyClass="nu" title={isNew ? 'New meal plan' : 'Edit meal plan'} eyebrow={client ? client.name : 'Library'} onClose={() => void leave()}
       headEnd={<AiOnly><Button size="sm" variant="soft" onClick={() => void draft()}><Sparkles size={15} />Draft</Button></AiOnly>}
       foot={<Button variant="primary" block onClick={() => void save()}>{clientId && !assigned ? `Save for ${firstName(client?.name ?? 'client')}` : 'Save meal plan'}</Button>}>
       <div class="stack stack-16">
@@ -376,7 +376,7 @@ function AssignSheet({ client, close }: { client: Client; close: () => void }) {
   };
 
   return (
-    <SheetFrame title="Meal plan" eyebrow={client.name} onClose={close}>
+    <SheetFrame bodyClass="nu" title="Meal plan" eyebrow={client.name} onClose={close}>
       <div class="stack stack-20">
         {current ? (
           <section class="stack stack-8">
@@ -496,7 +496,7 @@ export function MealPlansLibrary() {
     );
   }
   return (
-    <div class="stack stack-16">
+    <div class="nu stack stack-16">
       <div class="nu-libbar">
         <span class="t-small faint grow num">{plural(list.length, 'meal plan')}</span>
         {actions}

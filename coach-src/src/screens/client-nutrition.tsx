@@ -63,7 +63,7 @@ function DaySheet({ date, close }: { date: ISODate; close: (d?: ISODate) => void
   const [d, setD] = useState(date);
   const ok = /^\d{4}-\d{2}-\d{2}$/.test(d);
   return (
-    <SheetFrame title="Go to a day" onClose={() => close()}
+    <SheetFrame bodyClass="nu" title="Go to a day" onClose={() => close()}
       foot={<>
         <Button onClick={() => close(today())}>Today</Button>
         <Button variant="primary" disabled={!ok} onClick={() => close(d)}>Show this day</Button>
@@ -235,7 +235,7 @@ function CopySheet({ client, to, close }: { client: Client; to: ISODate; close: 
     close();
   };
   return (
-    <SheetFrame title="Copy from another day" eyebrow={`Into ${dayWords(to)}`} onClose={close}>
+    <SheetFrame bodyClass="nu" title="Copy from another day" eyebrow={`Into ${dayWords(to)}`} onClose={close}>
       <div class="chips chips--scroll" role="group" aria-label="What to copy">
         <Chip pressed={only === 'all'} onClick={() => setOnly('all')}>Everything</Chip>
         {MEALS.map(m => <Chip key={m} pressed={only === m} onClick={() => setOnly(m)}>{MEAL_LABEL[m]}</Chip>)}
@@ -354,7 +354,7 @@ function HabitsSheet({ client, close }: { client: Client; close: () => void }) {
   };
   const ideas = HABIT_IDEAS.filter(i => !has(list, i));
   return (
-    <SheetFrame title="Manage habits" eyebrow={client.name} onClose={() => void leave()}
+    <SheetFrame bodyClass="nu" title="Manage habits" eyebrow={client.name} onClose={() => void leave()}
       foot={<Button variant="primary" block onClick={() => void save()}>Save habits</Button>}>
       <p class="t-small muted">A few small daily things to tick off in the diary. Up to {MAX_HABITS}.</p>
       {list.length ? (

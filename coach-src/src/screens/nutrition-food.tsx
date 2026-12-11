@@ -235,7 +235,7 @@ function FoodFormSheet({ food, seed, close }: { food?: Food; seed?: Partial<Food
     close(res.food);
   };
   return (
-    <SheetFrame title={food ? 'Edit food' : 'New food'} eyebrow="My foods" onClose={() => close()}
+    <SheetFrame bodyClass="nu" title={food ? 'Edit food' : 'New food'} eyebrow="My foods" onClose={() => close()}
       foot={<Button variant="primary" block onClick={save}>{food ? 'Save changes' : 'Save food'}</Button>}>
       <FoodFields d={d} set={set} error={error} />
     </SheetFrame>
@@ -585,7 +585,7 @@ function FoodPicker(p: PickerProps) {
   ];
 
   return (
-    <SheetFrame title={p.title} eyebrow={p.eyebrow} onClose={p.close} bodyClass="nu-pick"
+    <SheetFrame title={p.title} eyebrow={p.eyebrow} onClose={p.close} bodyClass="nu nu-pick"
       foot={<>
         <div class="nu-pick__sum" aria-live="polite">
           {count ? (
@@ -670,7 +670,7 @@ function AmountSheet({ title, eyebrow, item, meal: firstMeal, canDelete, close }
   };
   const shown = food ? fromFood : { p: d.p ?? 0, c: d.c ?? 0, f: d.f ?? 0 };
   return (
-    <SheetFrame title={title} eyebrow={eyebrow} onClose={() => close()}
+    <SheetFrame bodyClass="nu" title={title} eyebrow={eyebrow} onClose={() => close()}
       foot={<>
         {canDelete ? <Button variant="danger" onClick={() => close('delete')} aria-label="Remove this food"><Trash2 size={16} />Remove</Button> : null}
         <Button variant="primary" onClick={save}>Save</Button>
@@ -727,7 +727,7 @@ function FoodDetail({ food, close }: { food: Food; close: () => void }) {
     }
   };
   return (
-    <SheetFrame title={live.name} eyebrow={live.custom ? 'My foods' : FOOD_CAT_LABEL[live.cat] ?? 'Food'} onClose={close}
+    <SheetFrame bodyClass="nu" title={live.name} eyebrow={live.custom ? 'My foods' : FOOD_CAT_LABEL[live.cat] ?? 'Food'} onClose={close}
       foot={live.custom ? <>
         <Button variant="danger" onClick={() => void remove()}><Trash2 size={16} />Delete</Button>
         <Button variant="primary" onClick={() => void openFoodForm(live)}><Pencil size={16} />Edit</Button>
@@ -773,7 +773,7 @@ export function FoodsLibrary() {
     if (saved) { setCat('custom'); setQ(''); }
   };
   return (
-    <div class="stack stack-16">
+    <div class="nu stack stack-16">
       <div class="nu-libbar">
         <div class="grow"><SearchBox value={q} onInput={setQ} placeholder={`Search ${fmtNum(foods.length)} foods`} /></div>
         <Button variant="primary" onClick={() => void create()}><Plus size={16} />New food</Button>

@@ -6,7 +6,7 @@ import { useAi } from '../ai/ai';
 import { hasDemo, loadDemo, removeDemo } from '../data/demo';
 import { GOAL_LABEL } from '../data/library';
 import { creditsLeft } from '../lib/calc';
-import { fmtDate, today } from '../lib/dates';
+import { fmtDate, toISO, today } from '../lib/dates';
 import { applyLook, photosAvailable, saveSettings } from '../store/actions';
 import { backupFilename, eraseEverything, exportBackup, importBackup, parseBackup, saveFile } from '../store/backup';
 import { clientList } from '../store/selectors';
@@ -72,7 +72,7 @@ export function PrefsScreen() {
       const n = Object.keys(backup.docs).filter(p => /^clients\/[^/]+$/.test(p)).length;
       const ok = await confirm({
         title: 'Replace this studio with the backup?', confirm: 'Replace everything', danger: true,
-        body: `The backup from ${fmtDate(backup.exportedAt.slice(0, 10), 'long')} holds ${n} ${n === 1 ? 'client' : 'clients'}. Everything in the studio now will be replaced by it. Photos are not part of a backup.`,
+        body: `The backup from ${fmtDate(toISO(new Date(backup.exportedAt)), 'long')} holds ${n} ${n === 1 ? 'client' : 'clients'}. Everything in the studio now will be replaced by it. Photos are not part of a backup.`,
       });
       if (!ok) return;
       await importBackup(backup);

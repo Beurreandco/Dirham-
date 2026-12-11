@@ -23,7 +23,7 @@ import { nextSessionFor, sessionsOn } from '../store/selectors';
 import { ensureCalendar, ensureClient, getState, useStore } from '../store/store';
 import type { Client, ClientPlan, Exercise, GoalType, Level, PlanDay, Program, WorkoutItem, WorkoutTemplate } from '../store/types';
 import { AiOnly } from '../ui/ai-ui';
-import { Banner, Button, Card, Empty, Field, IconBtn, Loading, NumInput, SearchBox, Select, Stepper, Switch, TextArea, TextInput } from '../ui/kit';
+import { Badge, Banner, Button, Card, Empty, Field, IconBtn, Loading, NumInput, SearchBox, Select, Stepper, Switch, TextArea, TextInput } from '../ui/kit';
 import { Weights } from '../ui/motifs';
 import { SheetFrame, confirm, menu, openSheet, toast } from '../ui/overlays';
 import { openProgramDraft, openWorkoutDraft } from './builder-ai';
@@ -406,8 +406,13 @@ function DaysEditor({ days, weekdays, staged, owner, clientId, onChange }: DaysP
               <button type="button" class="wb-day__main" onClick={() => void edit(i)}>
                 <span class="wb-day__no" aria-hidden="true">{i + 1}</span>
                 <span class="row__body">
-                  <span class="row__title">{label(i)}</span>
-                  <span class="row__sub num">{paired ? `${dayShort(ordered[i])} · ` : ''}{workoutMeta(d.items, rest)}</span>
+                  <span class="rowx rowx-8">
+                    <span class="row__title">{label(i)}</span>
+                    {paired ? <Badge tone="line">{dayShort(ordered[i])}</Badge> : null}
+                  </span>
+                  <span class="row__sub num">
+                    {d.items.length ? `${plural(d.items.length, 'exercise')} · ${plural(totalSets(d.items), 'set')} · ${estimateMinutes(d.items, rest)} min` : 'No exercises yet'}
+                  </span>
                   {d.items.length ? <span class="t-micro faint truncate">{previewNames(d.items, 3)}</span> : null}
                 </span>
               </button>
@@ -642,15 +647,20 @@ function AssignProgram({ client, program: given, close }: { client: Client; prog
     setBusy(true);
     const plan: ClientPlan = { ...planFromProgram(chosen, start), weeks, weekdays: inWeekOrder(weekdays, weekStart) };
     assignPlan(client.id, plan);
-    let booked = 0;
+    let booked = 0, moved = 0;
     if (book) {
       const slots = planSlots(plan.startDate, plan.weeks, plan.weekdays, plan.days).filter(x => x.date >= today());
       try {
         await Promise.all(uniq(slots.map(x => monthKey(x.date))).map(m => ensureCalendar(m)));
         const series = new Map<number, string>();
         for (const x of slots) {
-          // a day that already has a booking for this client is left alone, so assigning twice never doubles the calendar
-          if (sessionsOn(getState().calendar, x.date).some(s => s.clientId === client.id && s.status === 'scheduled')) continue;
+          // A day this client is already booked keeps that booking and its time, so assigning twice never doubles the calendar.
+          // If the booking belonged to the plan being replaced (or had no name), it is pointed at the new plan's day.
+          const had = sessionsOn(getState().calendar, x.date).find(s => s.clientId === client.id && s.status === 'scheduled');
+          if (had) {
+            if (had.planDayId !== x.day.id && (had.planDayId || !had.title)) { saveSession({ ...had, planDayId: x.day.id, title: x.day.name }); moved++; }
+            continue;
+          }
           if (!series.has(x.weekday)) series.set(x.weekday, uid());
           saveSession(newSession({ clientId: client.id, date: x.date, time, title: x.day.name, planDayId: x.day.id, seriesId: series.get(x.weekday) }));
           booked++;
@@ -659,12 +669,13 @@ function AssignProgram({ client, program: given, close }: { client: Client; prog
         toast('The calendar could not be opened, so no sessions were booked', { tone: 'bad' });
       }
     }
-    toast(`${plan.name} assigned to ${who}${booked ? ` · ${plural(booked, 'session')} booked` : ''}`, { action: { label: 'Edit plan', run: () => openPlanEditor(client) } });
+    const did = [booked ? `${plural(booked, 'session')} booked` : '', moved ? `${plural(moved, 'booking')} updated` : ''].filter(Boolean).join(', ');
+    toast(`${plan.name} assigned to ${who}${did ? ` · ${did}` : ''}`, { action: { label: 'Edit plan', run: () => openPlanEditor(client) } });
     close(true);
   };
 
   return (
-    <SheetFrame title={`A plan for ${who}`} eyebrow="Assign a program" onClose={() => close()}
+    <SheetFrame title={`A plan for ${who}`} eyebrow="Assign a program" onClose={() => close()} bodyClass="wb-form"
       foot={<Button variant="primary" block busy={busy} disabled={!chosen.days.length} onClick={() => void assign()}><CalendarCheck size={17} />Assign plan</Button>}>
       <Card inverse class="wb-chosen">
         <div class="stack stack-4 grow">
@@ -713,7 +724,7 @@ function AssignProgram({ client, program: given, close }: { client: Client; prog
           <span class="strong">Add the sessions to the calendar</span>
           <span class="t-small muted">
             {book
-              ? ahead.length ? `${plural(ahead.length, 'session')} from ${ahead[0].date === today() ? 'today' : fmtDate(ahead[0].date)}, ${names}${timeOk ? ` at ${fmtTime(time)}` : ''}. Days ${who} is already booked are left alone.` : 'Nothing to book: every training day of this plan is in the past.'
+              ? ahead.length ? `${plural(ahead.length, 'session')} from ${ahead[0].date === today() ? 'today' : fmtDate(ahead[0].date)}, ${names}${timeOk ? ` at ${fmtTime(time)}` : ''}. Days ${who} is already booked keep their booking and time.` : 'Nothing to book: every training day of this plan is in the past.'
               : 'One booking for each training day of the plan.'}
           </span>
         </div>
@@ -788,7 +799,8 @@ function PlanForm({ client, plan, close }: { client: Client; plan: ClientPlan; c
     <SheetFrame title="Edit plan" eyebrow={client.name} onClose={() => void leave()} bodyClass="wb-ed"
       foot={(
         <div class="wb-foot">
-          <FootSum top={`${plural(days.length, 'day')} · ${plural(weeks, 'week')}`} sub={status} />
+          <FootSum top={`${plural(days.length, 'day')} · ${plural(weeks, 'week')}`}
+            sub={!shown ? '' : shown.ended ? 'Finished' : shown.upcoming ? `Starts ${fmtDate(plan.startDate)}` : `Week ${shown.week} of ${weeks}`} />
           <Button variant="primary" onClick={save}>Save plan</Button>
         </div>
       )}>

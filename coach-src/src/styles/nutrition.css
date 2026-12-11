@@ -8,9 +8,13 @@
   .nu-bar__nav { flex: 0 1 340px; margin-left: auto; }
 }
 
-/* Small controls keep their look and get a full-height tap area. */
-.nu .btn--sm, .nu .seg__btn, .nu .chip { position: relative; }
-.nu .btn--sm::after, .nu .seg__btn::after, .nu .chip::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--tap); transform: translateY(-50%); }
+/* Small controls keep their look and get a 44px tap area. The class nu marks the tab, the nutrition sheets and the two library tabs. */
+.nu .btn--sm, .nu .seg__btn, .nu .chip, .nu .iconbtn:not(.search__clear):not(.nu-photo__x), .nu-pick__sum .btn--sm { position: relative; }
+.nu .btn--sm::after, .nu .seg__btn::after, .nu .chip::after, .nu-pick__sum .btn--sm::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: var(--tap); transform: translate(-50%, -50%); }
+.nu .iconbtn:not(.search__clear):not(.nu-photo__x)::after { content: ''; position: absolute; top: 50%; left: 50%; width: var(--tap); height: var(--tap); transform: translate(-50%, -50%); }
+.nu .search__clear::after { content: ''; position: absolute; top: 50%; left: 50%; width: var(--tap); height: var(--tap); transform: translate(-50%, -50%); }
+.nu .switch::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--tap); transform: translateY(-50%); }
+.nu .tabs__btn, .nu-meal__head .input--sm { min-height: var(--tap); }
 .nu .chips--scroll { padding-top: 6px; padding-bottom: 6px; margin-top: -4px; margin-bottom: -4px; }
 
 /* calories and macros for one day */
@@ -78,6 +82,7 @@
 .nu-cplan__head { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
 .nu-cplan .chips--scroll { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
 .nu-cplan__meal { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--line); }
+.nu-cplan__meal .stack .t-small { text-wrap: balance; }
 .nu-cplan__items { display: flex; flex-direction: column; gap: 5px; font-size: 14px; line-height: 1.35; }
 .nu-cplan__items li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .nu-cplan__items li > :first-child { min-width: 0; overflow-wrap: anywhere; }
@@ -114,7 +119,7 @@
   position: sticky; top: 0; z-index: 3; display: flex; flex-direction: column; gap: 10px;
   margin: 0 -20px; padding: 6px 20px 8px; background: var(--bg);
 }
-.nu-pick__bar .chips--scroll { margin: 0 -20px; padding: 2px 20px; }
+.nu-pick__bar .chips--scroll { margin: -4px -20px; padding: 6px 20px; }
 .nu-pick__sum { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .nu-foods { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
 .nu-food { border-bottom: 1px solid var(--line); transition: background .2s var(--ease); }

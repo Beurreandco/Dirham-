@@ -2,12 +2,6 @@
    Exercise browser and picker, the exercise list editor, the workout / program / plan sheets, and the library's cards.
    Every colour, radius and shadow comes from tokens.css, so Sand and Noir both follow without a line here. */
 
-/* Dialogs and toasts have to sit above every sheet. Sheets take their stacking order from a running counter
-   (ui/overlays.tsx), which climbs past the fixed dialog and toast levels in kit.css after a couple of dozen overlays;
-   a confirm opened from inside a sheet would then land underneath it. */
-body .dialog-root { z-index: 1200; }
-body .toasts { z-index: 1300; }
-
 /* ---------- exercise browser ---------- */
 .wb-browser { --wb-bleed: 20px; display: flex; flex-direction: column; min-width: 0; }
 .wb-browser__head {
@@ -110,7 +104,8 @@ body .toasts { z-index: 1300; }
 .wb-f--wide { grid-column: 1 / -1; }
 .wb-f .input--sm, .wb-f .select--sm { min-height: var(--tap); }
 .wb-f .select--sm { padding-right: 28px; background-position: right 8px center; text-overflow: ellipsis; }
-.wb-f .stepper { display: grid; width: 100%; grid-template-columns: 40px minmax(0, 1fr) 40px; }
+.wb-f .stepper { display: grid; width: 100%; grid-template-columns: 44px minmax(0, 1fr) 44px; }
+.wb-f .stepper button { height: var(--tap); margin: -1px 0; }
 .wb-f .field__suffix { right: 10px; font-size: 13px; }
 .wb-f .field__control--suffix .input { padding-left: 30px; padding-right: 30px; }
 .wb-f .textarea { min-height: 64px; }
@@ -175,7 +170,7 @@ body .toasts { z-index: 1300; }
 .wb-step .stepper button { height: 46px; }
 
 /* the week as seven small arches */
-.wb-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.wb-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 440px; }
 .wb-wd {
   min-height: 50px; padding: 6px 0 0; overflow: hidden; text-align: center;
   border-radius: 999px 999px var(--r-xs) var(--r-xs); border: 1px solid var(--line-strong); background: var(--field);
@@ -206,6 +201,8 @@ body .toasts { z-index: 1300; }
 
 /* assigning a program, editing a plan */
 .wb-chosen { display: flex; align-items: center; gap: 14px; }
+/* a sheet body is a flex column: keep its blocks at their own height so a long form scrolls instead of squeezing them */
+.wb-ed > *, .wb-form > * { flex: none; }
 .wb-preview { padding: 4px 14px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line); }
 .wb-preview > div { align-items: baseline; }
 .wb-opt {
@@ -249,5 +246,6 @@ body .toasts { z-index: 1300; }
 @media (min-width: 720px) { .lib-page .wb-browser { --wb-bleed: 0px; } }
 @media (min-width: 960px) {
   .lib-page .wb-chiprow { flex-wrap: wrap; overflow: visible; padding: 5px 0; }
-  .lib-page .wb-browser__head { padding-bottom: 10px; }
+  /* with the filters wrapped the head is too tall to pin, and three columns need little scrolling */
+  .lib-page .wb-browser__head { position: static; padding-bottom: 10px; }
 }
