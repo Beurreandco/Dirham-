@@ -103,6 +103,9 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: OUT_DIR,
       emptyOutDir: true,
+      // Write syntax that older iPhones understand (back to Safari 14). The default output uses newer
+      // forms, such as ranged media queries, which they skip, and the phone-size rules go with them.
+      target: ['es2020', 'safari14', 'chrome87', 'firefox78', 'edge88'],
       assetsDir: 'assets',
       assetsInlineLimit: 0,
       cssCodeSplit: false,

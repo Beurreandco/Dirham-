@@ -1,6 +1,6 @@
 /* Sable service worker — generated at build time. Caches the app shell for offline use. */
-const VERSION = 'sable-557d33fd8a5f';
-const FILES = ["./","assets/fraunces-latin-ext-full-italic-B8-t4Nou.woff2","assets/fraunces-latin-ext-full-normal-YHFkNujK.woff2","assets/fraunces-latin-full-italic-D2JnYqd-.woff2","assets/fraunces-latin-full-normal-CFFu7zhK.woff2","assets/index-D1gBAunc.js","assets/jost-latin-ext-wght-normal-BDUtSsKd.woff2","assets/jost-latin-wght-normal-ObQm3Zd1.woff2","assets/style-DD1kNL6E.css","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/icon.svg","index.html","manifest.webmanifest"];
+const VERSION = 'sable-72ea6ae7c583';
+const FILES = ["./","assets/fraunces-latin-ext-full-italic-B8-t4Nou.woff2","assets/fraunces-latin-ext-full-normal-YHFkNujK.woff2","assets/fraunces-latin-full-italic-D2JnYqd-.woff2","assets/fraunces-latin-full-normal-CFFu7zhK.woff2","assets/index-DNXQ-5Es.js","assets/jost-latin-ext-wght-normal-BDUtSsKd.woff2","assets/jost-latin-wght-normal-ObQm3Zd1.woff2","assets/style-DD9kvJow.css","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/icon.svg","index.html","manifest.webmanifest"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

@@ -28,8 +28,10 @@ function toItem(l: Lift, weightKg?: number | null): WorkoutItem {
   return { id: uid(8), exerciseId: e.id, name: e.name, mode: e.mode, sets: l.sets, reps: l.reps, weightKg: e.mode === 'weight' ? weightKg ?? l.start ?? null : null, restSec: l.rest ?? (l.sets >= 4 && e.mode === 'weight' ? 120 : 75), note: l.note ?? '' };
 }
 
-function toPlanDays(days: DaySpec[]): PlanDay[] {
-  return days.map(d => ({ id: uid(8), name: d.name, note: '', items: d.lifts.map(l => toItem(l)) }));
+/** `week` moves the loads on to what the client has worked up to, so a plan's targets agree with their recent sessions. */
+function toPlanDays(days: DaySpec[], week = 0): PlanDay[] {
+  const load = (l: Lift) => (week && l.start != null ? Math.max(l.step ?? 2.5, roundTo(l.start + (l.inc ?? 0) * week, l.step ?? 2.5)) : undefined);
+  return days.map(d => ({ id: uid(8), name: d.name, note: '', items: d.lifts.map(l => toItem(l, load(l))) }));
 }
 
 // ---------- the four clients ----------
@@ -309,7 +311,7 @@ export function loadDemo(): void {
     made.push(c);
 
     // plan
-    const clientPlan: ClientPlan = { programId: pi < 2 ? programs[pi].id : null, name: p.planName, note: '', startDate: start, weeks: p.planWeeks, days: toPlanDays(p.days), weekdays: p.weekdays };
+    const clientPlan: ClientPlan = { programId: pi < 2 ? programs[pi].id : null, name: p.planName, note: '', startDate: start, weeks: p.planWeeks, days: toPlanDays(p.days, p.weeks), weekdays: p.weekdays };
     assignPlan(c.id, clientPlan, { quiet: true });
     if (pi === 0) assignMealPlan(c.id, { ...plan, id: uid() });
 

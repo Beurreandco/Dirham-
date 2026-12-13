@@ -101,6 +101,8 @@ svg.lucide { stroke-width: 1.6px; flex: none; }
   grid-template-columns: minmax(0, 1fr);
   position: relative;
   isolation: isolate;
+  /* An isolated group needs its own ground, or the frosted bars have nothing opaque to blur and what scrolls under them stays sharp. */
+  background: var(--bg);
 }
 .shell::before {
   /* paper grain */
@@ -149,6 +151,7 @@ svg.lucide { stroke-width: 1.6px; flex: none; }
   display: flex; align-items: center; gap: 8px;
   min-height: 56px;
   padding: 8px 12px;
+  background: var(--bg);
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);

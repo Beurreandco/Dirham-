@@ -152,7 +152,7 @@
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .chip--static { cursor: default; }
 
-.tabs { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: clamp(14px, 4.6vw, 22px); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs__btn { position: relative; flex: none; padding: 12px 0 13px; font-size: 14.5px; font-weight: 500; letter-spacing: .02em; color: var(--ink-3); transition: color .2s var(--ease); }
 .tabs__btn[aria-selected="true"] { color: var(--ink); }
@@ -257,6 +257,8 @@
 .sheet__head { display: flex; align-items: center; gap: 10px; padding: 14px 12px 10px 20px; flex: none; }
 .sheet__head .display { flex: 1 1 0; min-width: 0; }
 .sheet__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+/* The body scrolls rather than squeezes: a row that clips its own overflow (tabs, chip rows, cards) has no minimum height and would be flattened. */
+.sheet__body > * { flex-shrink: 0; }
 .sheet__foot { flex: none; display: flex; gap: 10px; padding: 12px 20px calc(14px + var(--safe-b)); border-top: 1px solid var(--line); background: var(--bg); border-radius: 0; }
 .sheet__foot > .btn { flex: 1 1 0; }
 @media (min-width: 720px) {
