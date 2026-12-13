@@ -101,7 +101,8 @@ export default defineConfig(({ mode }) => {
     publicDir: artifact ? false : 'public',
     plugins: [artifact ? artifactPage() : serviceWorker()],
     build: {
-      outDir: OUT_DIR,
+      // The Claude copy never lands in ../coach, whatever the command line says: a build there would wipe the home-screen app's icons and service worker.
+      outDir: artifact ? 'dist-claude' : OUT_DIR,
       emptyOutDir: true,
       // Write syntax that older iPhones understand (back to Safari 14). The default output uses newer
       // forms, such as ranged media queries, which they skip, and the phone-size rules go with them.

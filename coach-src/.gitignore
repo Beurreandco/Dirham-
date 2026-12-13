@@ -2,3 +2,6 @@ node_modules/
 dist-claude/
 *.log
 .DS_Store
+tools/lookbook/shots/
+tools/lookbook/lookbook.html
+tools/lookbook/*.pdf
