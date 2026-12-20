@@ -1,4 +1,4 @@
-# Dirham 2.0: a private, offline expense tracker for iPhone
+# Dirham 3.1: a private, offline expense tracker for iPhone
 
 Dirham tracks your spending from **Emirates NBD / Liv bank SMS** and, if you want, from **PDF statements**. Everything is stored on your iPhone only. There is no server, no account and no bank login.
 
@@ -31,6 +31,17 @@ In the app, go to **Import** and tap **Set up automatic SMS capture**. The guide
 
 To pull in new messages: open **Import**, tap **Choose dirham-sms.txt**, then go to **iCloud Drive**, then **Shortcuts**, then `dirham-sms.txt`. Messages you've already imported are skipped automatically.
 
+## What's new in 3.1
+
+- **Dirham AI.** Tap **Ask AI** on Home and ask anything: "How much did I spend on food last month?", "How much is in my savings?", "Where can I cut back?". It's powered by Claude using your own API key (Settings → AI assistant). The app looks up your data on the phone and sends Claude only the totals and transactions needed for each answer. The key is never included in backups.
+
+## What's new in 3.0
+
+- **Review inbox.** Dirham no longer guesses. Each new merchant is asked once ("Me / Daughter / Savings / Not spending", plus a category) and filed automatically from then on. If a merchant has 12 transactions, one answer files all 12.
+- **Savings tab.** Shows total saved, how much was saved this pay cycle, your savings rate, a chart of the last 6 cycles, and goals with targets, target dates and a monthly amount needed. Transfers to your savings account are filed into a goal automatically after the first time you answer.
+- **Pay cycle.** Months run from salary day to salary day (the 25th by default, changeable in Settings). Home shows Salary, Saved, what's Left, and the days until payday.
+- Settings now opens from the gear icon on Home, and the tab bar has Home, Activity, +, Kid and Savings.
+
 ## What's new in 2.0
 
 - A redesigned interface with a light theme (white and grey) and a dark theme (true black). Pick Automatic, Light or Dark in **Settings**.
@@ -40,7 +51,7 @@ To pull in new messages: open **Import**, tap **Choose dirham-sms.txt**, then go
 - Kid categories: school fees, school bus, uniforms and books, health, sports and classes, childcare, food, clothing, toys, transport, birthdays and outings. Schools, toy stores and kids' venues are recognised automatically.
 - In **Activity**, tap **Select** to move several transactions to the kid ledger at once.
 
-## Updating from 1.0
+## Updating
 
 Upload the new `index.html`, `app.js`, `app.css`, `parser.js` and `sw.js` to the same GitHub repository, replacing the old ones. Existing transactions are kept. The app updates itself the next time it's opened online.
 

@@ -47,7 +47,8 @@
     { id: 'k_transport', name: 'Kid transport', icon: '🚗', kind: 'expense', group: 'kid' },
     { id: 'k_outings', name: 'Birthdays & outings', icon: '🎂', kind: 'expense', group: 'kid' },
     { id: 'k_other', name: 'Other (kid)', icon: '🧒', kind: 'expense', group: 'kid' },
-    { id: 'settle', name: 'Co-parent settlement', icon: '🤝', kind: 'settlement' }
+    { id: 'settle', name: 'Co-parent settlement', icon: '🤝', kind: 'settlement' },
+    { id: 'savings', name: 'Savings', icon: '🐷', kind: 'saving' }
   ];
 
   // Ordered: more specific keywords first.
@@ -108,7 +109,7 @@
   function isCityLike(x) { return UAE_CITIES.includes(x) || ['london', 'beirut', 'paris', 'riyadh', 'doha', 'muscat', 'istanbul', 'colombo', 'new york', 'singapore'].includes(x); }
 
   function merchantKey(m) {
-    return String(m || '').toLowerCase().replace(/[^a-z0-9& ]+/g, ' ').replace(/\b\d+\b/g, ' ').replace(/\s+/g, ' ').trim();
+    return String(m || '').toLowerCase().replace(/[^a-z0-9& ]+/g, ' ').replace(/\baccount\s+(\d{4})\b/g, 'account a$1').replace(/\b\d+\b/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
   // ---------- hashing ----------
@@ -252,7 +253,11 @@
         const by = t.match(/\bby\s+(.+?)(?:\s+(?:on|to|into|ref|via)\b|\.\s|\.$|$)/i);
         const src = from ? from[1] : by ? by[1] : '';
         if (/salary|payroll|\bwps\b/i.test(t)) { out.merchant = src ? cleanMerchant(src) : 'Salary'; out.category = 'salary'; }
-        else out.merchant = src && !/your account|a\/c/i.test(src) ? cleanMerchant(src) : 'Incoming credit';
+        else {
+          const fromAcct = t.match(/\bfrom\s+(?:your\s+)?(?:a\/c|account|acct)(?:\s*no\.?)?\s*([0-9xX*]{4,})/i);
+          out.merchant = fromAcct ? 'Transfer from account •' + last4(fromAcct[1]) : src && !/your account|a\/c/i.test(src) ? cleanMerchant(src) : 'Incoming credit';
+          if (/transfer/i.test(t)) out.isTransfer = true;
+        }
         return out;
       }
     }
@@ -260,8 +265,9 @@
     if ((m = t.match(RX.debited)) || (m = t.match(RX.debitedRev))) {
       out.currency = normCur(m[1]); out.amount = num(m[2]);
       const to = t.match(/\b(?:to|towards|for|at|in favou?r of)\s+(?!your\b|a\/c\b|account\b)(.+?)(?:\s+(?:on|from|ref|via|using)\b|\.\s|\.$|$)/i);
-      out.merchant = to ? cleanMerchant(to[1]) : (/transfer/i.test(t) ? 'Transfer out' : 'Account debit');
-      if (/transfer/i.test(t) && !to) out.category = 'transfer';
+      const toAcct = t.match(/\bto\s+(?:your\s+)?(?:a\/c|account|acct)(?:\s*no\.?)?\s*([0-9xX*]{4,})/i);
+      out.merchant = to ? cleanMerchant(to[1]) : toAcct ? 'Transfer to account •' + last4(toAcct[1]) : (/transfer/i.test(t) ? 'Transfer out' : 'Account debit');
+      if (/transfer/i.test(t)) out.isTransfer = true;
       return out;
     }
     // "spent AED 20 at X" / "Payment of AED 100 to DEWA"
